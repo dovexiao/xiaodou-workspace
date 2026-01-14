@@ -1,11 +1,17 @@
 import React, { createContext, useContext, ReactNode } from 'react';
 import { StatusBar, Platform } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useThemeText, type FontSizeStyles, type FontColorStyles } from '@hooks/useThemeText';
+import { useThemeLayout, type MarginStyles, type PaddingStyles } from '@hooks/useThemeLayout';
 
 // 主题类型定义
 export interface Theme {
   backgroundColor: string;
   statusBarStyle: 'light-content' | 'dark-content';
+  fontSize: FontSizeStyles;
+  fontColor: FontColorStyles;
+  margin: MarginStyles;
+  padding: PaddingStyles;
 }
 
 // Context 类型定义
@@ -19,10 +25,10 @@ interface ThemeContextType {
 // 创建 Context
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-// 默认主题（写死）
-const defaultTheme: Theme = {
-  backgroundColor: '#000000', // 黑色背景
-  statusBarStyle: 'light-content', // 浅色状态栏
+// 默认主题配置
+const defaultThemeConfig = {
+  backgroundColor: '#0F0F11',
+  statusBarStyle: 'light-content' as const, // 浅色状态栏
 };
 
 // Provider Props
@@ -32,8 +38,19 @@ interface ThemeProviderProps {
 
 // Theme Provider 组件
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  // 状态暂时不实现，使用默认主题
-  const theme = defaultTheme;
+  // 获取文本样式
+  const { fontSize, fontColor } = useThemeText();
+  // 获取布局样式
+  const { margin, padding } = useThemeLayout();
+
+  // 合并主题配置
+  const theme: Theme = {
+    ...defaultThemeConfig,
+    fontSize,
+    fontColor,
+    margin,
+    padding,
+  };
 
   const contextValue: ThemeContextType = {
     theme,
@@ -42,16 +59,14 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
 
   return (
     <ThemeContext.Provider value={contextValue}>
-      <SafeAreaProvider>
-        <SafeAreaView style={{ flex: 1, backgroundColor: theme.backgroundColor }} edges={['top', 'bottom', 'left', 'right']}>
-          <StatusBar
-            barStyle={theme.statusBarStyle}
-            backgroundColor={Platform.OS === 'android' ? theme.backgroundColor : undefined}
-            translucent={Platform.OS === 'android'}
-          />
-          {children}
-        </SafeAreaView>
-      </SafeAreaProvider>
+      <SafeAreaView style={{ flex: 1, backgroundColor: theme.backgroundColor }} edges={['top', 'bottom', 'left', 'right']}>
+        <StatusBar
+          barStyle={theme.statusBarStyle}
+          backgroundColor={Platform.OS === 'android' ? theme.backgroundColor : undefined}
+          translucent={Platform.OS === 'android'}
+        />
+        {children}
+      </SafeAreaView>
     </ThemeContext.Provider>
   );
 };

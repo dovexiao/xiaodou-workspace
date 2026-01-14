@@ -4,9 +4,9 @@
 
 // Root 导航栈参数类型
 export type RootStackParamList = {
+  Home: undefined;
   Test: undefined;
   // 后续可以添加更多页面
-  // Home: undefined;
   // Details: { itemId: number };
 };
 
